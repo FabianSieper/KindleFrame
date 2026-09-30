@@ -20,9 +20,14 @@ never happen.
   live script: 10 s tick, download every 300 s, render only on image change,
   wake-gap guard (>120 s), fb-snapshot-diff Auto-Restore (≤3×/h, 60 s
   cooldown), killer switch `AUTO_RESTORE=0`.
-- Pinned `dash` binary: `artifacts/binaries/dash` — 5,243,032 B, SHA-256
-  `b0736ae4…` (Go 1.23.12, static ARM). Source: `src/kindle-dash/`.
+- Pinned `dash` binary: `artifacts/binaries/dash` — 5,177,496 B, SHA-256
+  `9894cf2d…` (Go 1.23.12, static ARM, `-trimpath` — 30.09 rebuild, no
+  build-host paths). Source: `src/kindle-dash/`. **The card still runs the
+  previous build (5,243,032 B / `b0736ae4…`)** — redeploy is the user's step
+  per `SETUP.md` (the size delta is detectable by the hot re-stage; a reboot
+  stays the documented path).
 - Open items:
+  - Redeploy of the new `dash` binary on the card (user, per `SETUP.md`).
   - Round 6 user verification (boot image holds + 30 s auto-restore test)
     still pending.
   - The wake code path in `refresh.sh` **never fired** in the field
