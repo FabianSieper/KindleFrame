@@ -16,20 +16,30 @@ never happen.
 
 ## Current state (as of 30.09.2026)
 
-- **v9 deployed on the card** and working. `artifacts/refresh.sh` (v9) is the
-  live script: 10 s tick, download every 300 s, render only on image change,
-  wake-gap guard (>120 s), fb-snapshot-diff Auto-Restore (≤3×/h, 60 s
-  cooldown), killer switch `AUTO_RESTORE=0`.
+- **v10 deployed on the card** (30.09; refresh.sh only — the `dash` binary
+  is UNCHANGED, still the 30.09 pin below; the card's pre-v10 binary copy
+  is kept on the card as `dash.bak-prev`, and the v9 script as
+  `refresh.sh.bak-v9`). `artifacts/refresh.sh` (v10) is the live script:
+  10 s tick, download every 300 s, **`eips -c` clear before every
+  NEW-image render (anti-ghosting, killer switch `CLEAR_ON_NEW=0`)**,
+  render only on image change, wake-gap guard (>120 s), fb-snapshot-diff
+  Auto-Restore (≤3×/h, 60 s cooldown), killer switch `AUTO_RESTORE=0`.
+  The new file runs from the user's next reboot (~ds re-entry).
 - Pinned `dash` binary: `artifacts/binaries/dash` — 5,177,496 B, SHA-256
   `9894cf2d…` (Go 1.23.12, static ARM, `-trimpath` — 30.09 rebuild, no
-  build-host paths). Source: `src/kindle-dash/`. **The card still runs the
-  previous build (5,243,032 B / `b0736ae4…`)** — redeploy is the user's step
-  per `SETUP.md` (the size delta is detectable by the hot re-stage; a reboot
-  stays the documented path).
+  build-host paths). Source: `src/kindle-dash/`. **Card file updated 30.09**
+  (rename-swap; the pre-update 5,243,032 B / `b0736ae4…` copy stays on the
+  card as `dash.bak-prev`); the running loop hot-re-stages on size change or
+  picks it up at the next reboot — the staged size shows up in the logs after
+  the user's reboot.
 - Open items:
-  - Redeploy of the new `dash` binary on the card (user, per `SETUP.md`).
-  - Round 6 user verification (boot image holds + 30 s auto-restore test)
-    still pending.
+  - User reboot + verification (covers the S2 binary redeploy and the v10
+    clear in one go): re-enter `~ds`; on the first NEW-image load the
+    screen should clear briefly and then show a ghost-free image;
+    `refresh.log` should log `clear rc=0`; the staged binary should be the
+    pin (5,177,496 B / `9894cf2d…`). Round 6 (boot image holds + 30 s
+    auto-restore) rides along the same observation. Visual effect of `-c`
+    on this device: [unverified — v10 first use].
   - The wake code path in `refresh.sh` **never fired** in the field
     (0 wake lines in all logs) — documented in `TROUBLESHOOTING.md`
     ("Wake-Kriterium"), v9 verdict is FINAL as-is.

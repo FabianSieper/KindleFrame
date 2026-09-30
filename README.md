@@ -17,7 +17,7 @@ n8n-Workflow (Webhook)
 | Komponente | Rolle |
 |---|---|
 | `dash` (Go-Binary) | Fetch + Grayscale-Konvertierung + PNG-Encoding + eips-Render + fb-Snapshot-Diff |
-| `refresh.sh` (v9) | POSIX-sh-Loop: 10s-Tick, Download alle 300s, Render nur bei Bildwechsel, Auto-Restore nach UI-Overpaint |
+| `refresh.sh` (v10) | POSIX-sh-Loop: 10s-Tick, Download alle 300s, Render nur bei Bildwechsel (v10: davor `eips -c`-Clear gegen Ghosting), Auto-Restore nach UI-Overpaint |
 | `eips` (System) | E-Ink-Panel-Controller, EPDC-Wellen, framebuffer-Update |
 | n8n-Workflow | Bildquelle: Canvas → Sharp-Resize → Grayscale → PNG → Webhook |
 
@@ -39,7 +39,7 @@ n8n-Workflow (Webhook)
 
 ## Status
 
-**Version v9 deployed (Karte).** Die Setup-Anleitung ist final; die finale User-Verifikation (Round 6: Boot-Bild hält + 30-s-Auto-Restore-Test) steht noch aus.
+**Version v10 deployed (Karte).** Die Setup-Anleitung ist final; die finale User-Verifikation (Round 6: Boot-Bild hält + 30-s-Auto-Restore-Test + v10-Clear beim ersten neuen Bild) steht noch aus.
 
 Offen: n8n-seitige Grayscale-Konvertierung (optional, s. `docs/04-n8n-integration.md`) — blockiert auf n8n-API-Key (401).
 

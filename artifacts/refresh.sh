@@ -1,5 +1,5 @@
 #!/bin/sh
-# refresh.sh v9 — Kindle Voyage live dashboard via dash (static Go binary)
+# refresh.sh v10 — Kindle Voyage live dashboard via dash (static Go binary)
 # 10s tick | download every 300s | render ONLY on image change (cksum)
 # NOTE: ticks advance only while the device is AWAKE — in deep sleep the loop
 # freezes (resumes on wake; verified 24.09). KEEP AWAKE — user-verified on
@@ -53,6 +53,14 @@
 #  Self-healing: if the UI re-overpaints after a restore, the next 30s of
 #  stability triggers another restore (bounded by the limits).
 #  AUTO_RESTORE=0 reverts to the v8 log-only PoC.
+# v10 (30.09): clear the screen before a new-image render (anti-ghosting)
+#  A partial eips render (-g file -x 0 -y 0) leaves the pixel history of
+#  the previous image on the panel -> ghost artifacts. Before rendering a
+#  NEWLY LOADED image we now run `eips -c` (clear display — MobileRead
+#  wiki; the same step two other Kindle dashboard projects run before new
+#  images) and then render. Boot/wake/restore re-renders stay partial
+#  (same content, minimal ghosting; minimal diff to the live system).
+#  CLEAR_ON_NEW=0 reverts to the v9 behavior.
 
 # dash get <out> <urls...>: fetch (first URL wins), verify PNG, decode to
 #   single-IDAT grayscale PNG — write only, NO display
@@ -90,6 +98,9 @@ RESTORE_COOLDOWN=60
 RESTORE_MAX_H=3
 AUTO_RESTORE=1
 RESTORE_BLOCK_LOGGED=0
+# v10: clear the screen (eips -c) before rendering a newly loaded image
+# (see the v10 header block). 1 = clear, 0 = partial render only (v9).
+CLEAR_ON_NEW=1
 
 if [ -f "$PIDFILE" ]; then
   OLD=$(cat "$PIDFILE" 2>/dev/null)
@@ -273,7 +284,7 @@ if [ ! -x "$DASH" ]; then
   log "FATAL: dash binary missing"
   exit 1
 fi
-log "v9 start pid=$$"
+log "v10 start pid=$$"
 log "clock check $(date +%s)"
 
 if [ ! -s "$OUT" ] && [ -s "$CACHE" ]; then
@@ -360,6 +371,13 @@ while true; do
     NEW=$(cksum "$OUT" 2>/dev/null)
     if [ -n "$NEW" ] && [ "$NEW" != "$RENDERED" ] && png_valid "$OUT"; then
       log "image changed, render"
+      # v10: clear the panel first (eips -c) so no ghost of the previous
+      # image remains; best effort — a failed clear never blocks the
+      # render (the new image must still show).
+      if [ "$CLEAR_ON_NEW" = 1 ]; then
+        /usr/sbin/eips -c >> "$LOG" 2>&1
+        log "clear rc=$?"
+      fi
       render
       RC=$?
       log "render rc=$RC"

@@ -52,7 +52,7 @@ Display geometry: 758×1024 (portrait) / 1024×758 (landscape)
 | `-x <x> -y <y>` | Partial region refresh; `-x 0 -y 0` = "from origin" (we use it for full-758×1024 in buffer sense) |
 | `-p` | Partial refresh |
 | (no `-x/-y`) | Full refresh (more flicker) |
-| `-c` | Clear |
+| `-c` | Clear — wipes the panel content (v10: refresh.sh runs it before every NEW-image render, anti-ghosting; wiki: "clear display"). Visual effect on this device: [unverified — v10 first use] |
 | `-v` | Invert |
 | `-a` | Grid overlay (diagnostics) |
 | `-r` | Barcode (diagnostics) |
