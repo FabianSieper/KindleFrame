@@ -28,6 +28,8 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -ldflags="-s" -o dash .
 - **Format:** Statische ARM-ELF-Binary, keine dynamischen Abhängigkeiten
 - **Toolchain:** Go 1.23.12
 
+> **Rebuild-Hinweis (30.09):** Das gepinnte Binary (`b0736ae4…`) wurde **ohne** `-trimpath` gebaut — es enthält Go-Toolchain-Pfade des Build-Hosts (keine Projektdaten). Für einen sauberen Rebuild `-trimpath` an das Build-Command hängen — das ändert Größe **und** SHA, die Pin-Werte hier sowie auf der Karte müssen dann aktualisiert werden (s. „Same-Size-Builds" für die Reboot-Notwendigkeit).
+
 ## Deployment
 
 ```sh
