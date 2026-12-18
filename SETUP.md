@@ -16,14 +16,22 @@ Diese Anleitung beschreibt den kompletten Weg von einem sauberen Kindle Voyage b
 
 **Dauer:** ~20–30 Minuten (Demo-Mode-Phase + Hotfix-Phase + KUAL).
 
-### 1a. Firmware-Check (Gate — zuerst!)
+### 1a. Firmware- + Modell-Check (Gate — zuerst!)
 
-Die KV-Jailbreak-Kette existiert nur bis **5.13.6** (WatchThis-README R2: KV-Payloads nur 5.13.4/5.13.5/5.13.6). Prüfen:
+Zwei Gates vor dem Jailbreak.
 
-- **per USB** (wenn gemountet): `/Volumes/Kindle/system/version.txt` — auf dem Altgerät verifiziert (`Kindle 5.13.6 (373199 038)`). `[verified]`
+**① Firmware ∈ [5.13.4, 5.13.6].** Die KV-Jailbreak-Kette existiert nur bis **5.13.6** (WatchThis-README R2: KV-Payloads nur 5.13.4/5.13.5/5.13.6). Prüfen:
+
+- **per USB:** `/Volumes/Kindle/system/version.txt` (Altgerät verifiziert: `Kindle 5.13.6 (373199 038)`). `[verified]`
 - **auf dem Device:** `Einstellungen → Device Info`.
 
-**5.13.4–5.13.6 → weiter. Höher (5.14+) → Abbruch:** KV-Kette bricht, anderes Jailbreak nötig. OTA-Update boykottieren, damit der Pin hält (kein `5.14+`).
+**Zu alt (< 5.13.4) → erst updaten** (frisches Gerät auf 5.8.1): `update_kindle_voyage_5.13.6.bin` (Amazon S3, ~247 MB) auf die **Karten-Root** kopieren → **„Update Your Kindle"** bzw. Auto-Detect beim Reboot. Danach `version.txt` = **5.13.6** prüfen. OTA boykottieren, damit der Pin hält (kein `5.14+`). `[assumption]` 5.8.1 → 5.13.6 als Ein-Sprung-Voll-Image, offline.
+**5.13.4–5.13.6 → weiter. Höher (5.14+) → Abbruch:** KV-Kette bricht, anderes Jailbreak nötig.
+
+**② Modell = Kindle Voyage (KV).** Payload + Update-Bin sind **modell-spezifisch**; ein falsches Modell wird ignoriert.
+
+- **per USB-Serial-Praefix:** `B013`/`9013`/`B053`/`B054`/`B02A`/… = **Kindle Voyage (7. Gen, KV)**. `[verified]` Praefix-Tabelle, mehrere Quellen. (Dieses Gerät: `B013…` → Voyage.)
+- **physisch:** Glas-Panel (bündig), Seitenwende-Tasten, Auto-Licht, **nicht touch** (`docs/01`).
 
 ### 1b. Phase A — Demo-Mode-Jailbreak (Quelle: `watchthis-release/README.md` R2)
 
@@ -53,12 +61,13 @@ Die KV-Jailbreak-Kette existiert nur bis **5.13.6** (WatchThis-README R2: KV-Pay
     - Verlässt Demo-Mode, rebuilt die Application-Registry, räumt Jailbreak-Dateien auf.
     - Der stock `mkk/bridge.conf`-Hook (rev. 17398) kommt **mit dem Hotfix** → Boot-Kette für `emergency.sh` (Schritt 4c).
 
-### 1d. Phase C — KUAL/MRPI installieren (für `;log`/`;get`)
+### 1d. Phase C — WLAN + KUAL/MRPI installieren (für `;log`/`;get`)
 
-13. Aus `artifacts/jailbreak/kual-mrpi/`:
+13. **WLAN verbinden:** `Einstellungen → Wireless` → WPA2-Netz wählen (+ ggf. Registrierung). Voraussetzung für MRPI-Install **und** für `dl ok` (der Frame lädt Bilder über den n8n-Webhook). Erscheint ein OTA-Prompt: **nicht anwenden** (Pin bleibt 5.13.6).
+14. Aus `artifacts/jailbreak/kual-mrpi/`:
     - `extracted/extensions/MRInstaller` → `/mnt/us/extensions/MRInstaller`
     - `PEKI/` (`KUAL.jar` + `KUAL.sh`) → Extensions-Verzeichnis (Feld-Befund Altgerät: `/mnt/us/documents/`).
-14. MRInstaller öffnen → **MRPI** installieren (braucht WiFi; MRPI wird zur Laufzeit nachgeladen).
+15. MRInstaller öffnen → **MRPI** installieren (MRPI wird zur Laufzeit nachgeladen).
 
 > **Hinweis:** MRInstaller-Bundle-Header sagt „Patched for FW ≥ 5.16.3" — Seltsamkeit für ein 5.13.6-Gerät; Kompatibilität `[assumption]` (auf dem Altgerät gelaufen).
 
