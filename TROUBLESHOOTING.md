@@ -147,7 +147,7 @@ Die Kindle-UI malt den Home-Screen wenige Sekunden nach dem Boot über das Dashb
 
 **Ursache:** Der Framebuffer der Voyage verwendet `rotate=3` (270°). Die korrekte Transformation für die Anzeige ist **t180** (transpose + 180° = 90° CW + horizontal flip).
 
-**Lösung:** Im n8n-Workflow die Bildausgabe als t180 transformieren. Die `dash`-Binary übernimmt dies automatisch beim Decodieren.
+**Lösung:** Im n8n-Workflow die Bildausgabe als t180 transformieren (Sharp-Quirk `rotate: 90`, s. `docs/04`). **`dash` transformiert NICHT** — T14 hat `transpose`/`DASH_FLIPX/Y` entfernt, Orientation ist allein n8n's Job. `[verified]` 0 Treffer für transpose/rotate/flip in `src/kindle-dash/`.
 
 > **Detail:** `docs/03-eink-rendering.md` §„Framebuffer & geometry reference“
 

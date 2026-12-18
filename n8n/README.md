@@ -24,11 +24,12 @@ them on the first editor save):
 | `REPLACE_WITH_DISCORD_CHANNEL_ID` | Your Discord channel ID |
 | `REPLACE_WITH_YOUR_CREDENTIAL_NAME` | Name of your Discord credential in n8n |
 | `REPLACE_WITH_YOUR_DISCORD_CREDENTIAL_ID` | ID of that credential |
+| `REPLACE_WITH_N8N_HOST` | Host of the recognition service (port 8011) |
 
-One value is **not** a token: the recognition service URL in the
-"RabbitRecognition anfragen" node (port 8011) still holds a raw LAN host.
-Before importing, point it at **your** service host — sanitize per
-`docs/04-n8n-integration.md` §"Sanitizing (bei Workflow-Exports)".
+The recognition service URL in the "RabbitRecognition anfragen" node holds
+`http://REPLACE_WITH_N8N_HOST:8011/recognize` — point it at **your** service
+host before importing — sanitize per `docs/04-n8n-integration.md`
+§"Sanitizing (bei Workflow-Exports)".
 
 ## Pipeline
 

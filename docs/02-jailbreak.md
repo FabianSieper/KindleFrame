@@ -27,6 +27,6 @@
 
 ## Recovery (if ever needed)
 
-1. Format the card fresh (FAT) → place `watchthis-release/KV/Update_hotfix_watchthis_custom.bin` as the update bin on the card root.
+1. Format the card fresh (FAT) → place `watchthis-release/Update_hotfix_watchthis_custom.bin` (tree root — `KV/` holds only the model zips + demo.json) as the update bin on the card root.
 2. Put the Kindle with the card inserted into update mode (hold Power+Center) → boot → hotfix installs.
 3. Then redeploy `emergency.sh`/`refresh.sh`/`dash` (all in `artifacts/`).

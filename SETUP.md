@@ -14,22 +14,58 @@ Diese Anleitung beschreibt den kompletten Weg von einem sauberen Kindle Voyage b
 
 ## Schritt 1: Jailbreak (WatchThis Legacy)
 
-**Dauer:** ~15 Minuten
+**Dauer:** ~20–30 Minuten (Demo-Mode-Phase + Hotfix-Phase + KUAL).
 
-1. WatchThis Legacy herunterladen (Release-Tree mit Hotfix-Bins pro Modellcode)
-2. Modellcode für Voyage: **`KV`**
-3. Hotfix-Binary (`Update_hotfix_watchthis_custom.bin`) auf die SD-Karte kopieren:
-   ```
-   /mnt/us/Update/Update_hotfix_watchthis_custom.bin
-   ```
-4. Kindle über `Einstellungen → Update` starten
-5. Nach dem Neustart sollte der Jailbreak aktiv sein:
-   - `/mnt/us/` voll beschreibbar und executable
-   - `busybox`, `wget` verfügbar
-   - `/dev/fb0` mmap-fähig
-   - `eips`-Binary verfügbar
+### 1a. Firmware-Check (Gate — zuerst!)
 
-**Verifikation:** KUAL/MRPI über USB verbinden → `;log` und `;get` funktionieren.
+Die KV-Jailbreak-Kette existiert nur bis **5.13.6** (WatchThis-README R2: KV-Payloads nur 5.13.4/5.13.5/5.13.6). Prüfen:
+
+- **per USB** (wenn gemountet): `/Volumes/Kindle/system/version.txt` — auf dem Altgerät verifiziert (`Kindle 5.13.6 (373199 038)`). `[verified]`
+- **auf dem Device:** `Einstellungen → Device Info`.
+
+**5.13.4–5.13.6 → weiter. Höher (5.14+) → Abbruch:** KV-Kette bricht, anderes Jailbreak nötig. OTA-Update boykottieren, damit der Pin hält (kein `5.14+`).
+
+### 1b. Phase A — Demo-Mode-Jailbreak (Quelle: `watchthis-release/README.md` R2)
+
+1. **Factory Reset** → Sprache zwingend **`en_GB` / "English (United Kingdom)"**.
+2. `;enter_demo` in die Suchleiste eingeben → **Reboot**.
+3. Demo-Setup: **WiFi überspringen**, Dummy-Werte für die Store-Registration, „demo payload"-Suche überspringen, Demo-Typ **„standard"**, bei „Done" **noch nicht** sideloaden.
+4. Misconfiguration-Lockout umgehen: **Secret-Gesture** (Doppelfinger-Tap unten-rechts, dann Swipe links).
+5. `;demo` in die Suchleiste → **„Sideload Content"** wählen.
+6. USB verbinden, auf dem Kindle:
+   - Verzeichnis **`.demo/`** auf der Karten-Root anlegen
+   - `watchthis-release/KV/KV-5.13.6/KV-5.13.6.zip` → `.demo/`
+   - `watchthis-release/KV/KV-5.13.6/demo.json` → `.demo/`
+   - leeres Verzeichnis `.demo/goodreads/` anlegen
+7. **„Done"** drücken (installiert das Jailbreak-Script).
+8. Demo-Menü verlassen → `;dsts` oder Swipe-down → Settings-Symbol.
+   - *Bei App-Fehler:* Hard-Reboot (Power-Taste halten), `;demo` → „Sideload Content → Done" **ohne** USB wiederholen.
+9. **„Help & User Guides" → „Get started"** wählen → Device rebootet → **Jailbreak-Script läuft beim nächsten Boot**.
+
+### 1c. Phase B — Hotfix (verlässt Demo-Mode, installiert den Custom-Hotfix)
+
+10. `;uzb` in die Suchleiste → USB-Storage-Mode.
+11. `Update_hotfix_watchthis_custom.bin` (**Tree-Root**, nicht `KV/` — `KV/` enthält nur Modell-Zips + demo.json) → **`/mnt/us/`** (Karten-Root):
+    ```
+    /mnt/us/Update_hotfix_watchthis_custom.bin
+    ```
+12. Eject → `;dsts`/Settings → **„Update Your Kindle"**.
+    - Verlässt Demo-Mode, rebuilt die Application-Registry, räumt Jailbreak-Dateien auf.
+    - Der stock `mkk/bridge.conf`-Hook (rev. 17398) kommt **mit dem Hotfix** → Boot-Kette für `emergency.sh` (Schritt 4c).
+
+### 1d. Phase C — KUAL/MRPI installieren (für `;log`/`;get`)
+
+13. Aus `artifacts/jailbreak/kual-mrpi/`:
+    - `extracted/extensions/MRInstaller` → `/mnt/us/extensions/MRInstaller`
+    - `PEKI/` (`KUAL.jar` + `KUAL.sh`) → Extensions-Verzeichnis (Feld-Befund Altgerät: `/mnt/us/documents/`).
+14. MRInstaller öffnen → **MRPI** installieren (braucht WiFi; MRPI wird zur Laufzeit nachgeladen).
+
+> **Hinweis:** MRInstaller-Bundle-Header sagt „Patched for FW ≥ 5.16.3" — Seltsamkeit für ein 5.13.6-Gerät; Kompatibilität `[assumption]` (auf dem Altgerät gelaufen).
+
+**Ergebnis / Verifikation:**
+- `/mnt/us/` voll beschreibbar und executable (via Staging)
+- `busybox`, `wget` verfügbar; `/dev/fb0` mmap-fähig; `eips` verfügbar
+- `;log` und `;get` funktionieren (KUAL/MRPI)
 
 > **Detail:** `docs/02-jailbreak.md`
 
@@ -37,15 +73,13 @@ Diese Anleitung beschreibt den kompletten Weg von einem sauberen Kindle Voyage b
 
 ## Schritt 2: Dateisystem vorbereiten
 
-Auf dem Kindle (über USB-Mount `/Volumes/Kindle` oder direkt `/mnt/us/`):
+**Nichts manuell anzulegen.** `refresh.sh` v10 erstellt/verwendet seine Verzeichnisse selbst:
 
-```sh
-# Verzeichnis für Logs anlegen (tmpfs, keine FAT32-Wear)
-mkdir -p /tmp/kindle-dash
+- `/tmp/dashboard.png`, `/tmp/dash`, `/tmp/kf_fb_*.raw`, `/tmp/refresh.pid` — tmpfs-Staging (noexec-Mount `/mnt/us`)
+- `/mnt/us/kf_fb` — Framebuffer-Archive (legt `fb_archive` selbst an)
+- `/mnt/us/dashboard.png` — Boot-Cache (wird in Schritt 4d abgelegt)
 
-# Arbeitsverzeichnis auf FAT-Partition
-mkdir -p /mnt/us/.kindle-dash
-```
+> Frühere SETUP-Versionen legten `/tmp/kindle-dash` + `/mnt/us/.kindle-dash` an — werden von **keinem** Artefakt verwendet (v10 nutzt die Pfade oben). `[verified]` 0 Treffer für `kindle-dash` in `refresh.sh`/`emergency.sh`.
 
 ---
 
@@ -104,6 +138,16 @@ chmod 700 /Volumes/Kindle/emergency.sh
 
 `emergency.sh` wartet kurz auf `eips` (≤30 s) und startet `refresh.sh` (Double-Fork, detacht — überlebt auch, wenn der Upstart-Job endet). Nach dem Reboot ist der Loop ohne weiteres Zutun aktiv.
 
+### 4d. Boot-Cache deployen (`dashboard.png`)
+
+`refresh.sh` rendert beim Boot **nur**, wenn ein valide Cache-Bild existiert (`/tmp/dashboard.png` oder `/mnt/us/dashboard.png`). Ohne Cache: `boot: no valid cached image yet`, erster Download erst bei Tick 30 ≈ **300 s**. Mit Cache: Boot-Render in Sekunden.
+
+```sh
+cp artifacts/dashboard.png /Volumes/Kindle/dashboard.png
+```
+
+`artifacts/dashboard.png` (557.731 B) ist spec-verifiziert: 1072×1448, 8-bit, colortype 0, **1 IDAT**. `[verified]` PNG-Chunk-Walk. (Auf der Alt-Karte liegt das letzte gute Bild als `dashboard.png` — identisch nutzbar.)
+
 > **Hinweis:** `artifacts/.boot` (510 B) stammt aus der Frühphase des Projekts (wartet auf `eips` + `lipc-set-prop`, startet `refresh.sh` via `nohup`, loggt nach `/mnt/us/boot.log`) und wird vom aktuellen Boot-Pfad **nicht** verwendet (Field: keine `boot.log` nach 2 Reboots). Es liegt im Repo nur der Vollständigkeit halber — nicht deployen.
 
 ---
@@ -116,13 +160,19 @@ chmod 700 /Volumes/Kindle/emergency.sh
 
 ### 5b. Platzhalter ersetzen
 
-Im Workflow folgende Werte anpassen:
+Im Workflow folgende Werte anpassen. **Jeder Token kommt 2× vor** (einmal in `nodes[]`, einmal in `activeVersion.nodes[]`) — beide ersetzen (n8n re-synced sie beim ersten Editor-Save):
 
 | Platzhalter | Wert |
 |---|---|
-| `REPLACE_WITH_WEBHOOK_UUID_1` | Webhook-UUID für Discord-Ausgang |
-| `REPLACE_WITH_YOUR_DISCORD_CREDENTIAL_ID` | Discord-Bot-API-Credential-ID |
-| `REPLACE_WITH_YOUR_CREDENTIAL_NAME` | Credential-Name |
+| `REPLACE_WITH_WEBHOOK_UUID_1` | Webhook-Pfad-UUID des Kindle-Cache-Webhooks (den der Kindle pollt) |
+| `REPLACE_WITH_WEBHOOK_UUID_2` | Webhook-Pfad-UUID des Discord-Webhooks |
+| `REPLACE_WITH_DISCORD_GUILD_ID` | Discord-Server-ID |
+| `REPLACE_WITH_DISCORD_CHANNEL_ID` | Discord-Kanal-ID |
+| `REPLACE_WITH_YOUR_CREDENTIAL_NAME` | Name der Discord-Credential in n8n |
+| `REPLACE_WITH_YOUR_DISCORD_CREDENTIAL_ID` | ID dieser Discord-Credential |
+| `REPLACE_WITH_N8N_HOST` | Host des Recognize-Services (Port 8011) |
+
+> Vollständige Tabelle + Pipeline: `n8n/README.md`.
 
 ### 5c. PNG-Formatierung im Workflow
 
@@ -205,27 +255,26 @@ cat /mnt/us/diag.log
 
 ---
 
-## Schritt 7: Auto-Restore konfigurieren (v9)
+## Schritt 7: Auto-Restore + Anti-Ghosting (v10)
 
-Die v9 von `refresh.sh` enthält einen **Auto-Restore-Mechanismus** gegen UI-Overpaint (Kindle-UI malt nach dem Boot oder bei Button-Druck über das Dashboard-Bild).
+`refresh.sh` v10 hat zwei Schutzmechanismen: den **Auto-Restore** gegen UI-Overpaint (Kindle-UI malt nach dem Boot oder bei Button-Druck über das Dashboard) und das **`eips -c`-Clear** gegen Ghosting.
 
 ### Konfiguration (in `refresh.sh`)
 
 | Variable | Standard | Wirkung |
 |---|---|---|
-| `AUTO_RESTORE` | `1` | `0` = Auto-Restore deaktivieren |
+| `AUTO_RESTORE` | `1` | `0` = Auto-Restore deaktivieren (Killer-Schalter) |
 | `RESTORE_COOLDOWN` | `60` | Sekunden zwischen zwei Restore-Versuchen |
-| `RESTORE_MAX_PER_HOUR` | `3` | Max. Restore-Versuche pro Stunde |
-| `RESTORE_SETTLE` | `30` | Sekunden Wartezeit nach Change-Detektion vor Restore |
+| `RESTORE_MAX_H` | `3` | Max. Restore-Versuche pro Stunde |
+| `STABLE_WINDOW` | `30` | Sekunden Stabilität nach Change-Detektion vor Restore |
+| `CLEAR_ON_NEW` | `1` | `0` = `eips -c`-Clear vor Neu-Bild-Render deaktivieren (Killer-Schalter) |
 
 ### Verhalten
 
-1. Nach jedem eigenen Render wird ein Framebuffer-Snapshot gespeichert (`/tmp/kindle-dash/fb-snapshot`)
-2. Alle 10 Sekunden wird ein neuer Snapshot gemacht und mit dem Baseline verglichen
-3. Bei Unterschied (UI-Overpaint) wird nach `RESTORE_SETTLE` Sekunden (Stabilitäts-Check) das Bild neu gerendert
-4. Rate-Limiting: Max. 3 Restore pro Stunde, 60s Cooldown zwischen Versuchen
+1. **Auto-Restore:** Nach jedem eigenen Render wird ein Framebuffer-Baseline gespeichert (`/tmp/kf_fb_base.raw`). Alle 10 s wird ein aktueller Snapshot (`/tmp/kf_fb_cur.raw`) dagegen verglichen; bei Unterschied (UI-Overpaint) wird nach `STABLE_WINDOW` s Stabilität neu gerendert. Rate-Limit: max. 3 Restore/h, 60 s Cooldown.
+2. **Anti-Ghosting (v10):** Vor jedem **NEUEN**-Bild-Render läuft `eips -c` (Screen-Clear), dann `render rc=0` geloggt. Boot/Wake/Restore-Renders bleiben partial (kein Clear). `[verified]` 5.693× `clear rc=0` auf dem Altgerät seit 30.09.
 
-> **Hinweis:** Der Auto-Restore verbraucht bei aktivem Overpaint ~3 Render pro 10 Minuten. Im Normalbetrieb (kein Overpaint) ist der Overhead minimal (~25ms pro fb-Read).
+> **Hinweis:** Der Auto-Restore verbraucht bei aktivem Overpaint ~3 Render pro 10 Minuten. Im Normalbetrieb (kein Overpaint) ist der Overhead minimal (~25 ms pro fb-Read).
 
 ---
 
@@ -249,9 +298,10 @@ Die v9 von `refresh.sh` enthält einen **Auto-Restore-Mechanismus** gegen UI-Ove
 
 1. Kindle neu starten
 2. Warten, bis `refresh.sh` über `emergency.sh` (stock `bridge.conf`-Hook) gestartet wird
-3. Nach ~5-10 Sekunden sollte das erste Bild erscheinen
-4. Nach ~20-60 Sekunden kann ein zweites Render erfolgen (Boot-Window-Re-Render, v9)
-5. Auto-Restore übernimmt falls UI-Overpaint auftritt
+3. Nach ~5–10 Sekunden sollte das erste Bild erscheinen (**mit** Boot-Cache aus Schritt 4d; ohne Cache erst nach ~300 s)
+4. Boot-Window-Re-Renders bei +20/+60/+150/+300 s (v10)
+5. Bei neuem Bild: kurzer `eips -c`-Clear, dann ghostfreies Render (v10)
+6. Auto-Restore übernimmt falls UI-Overpaint auftritt
 
 ---
 
