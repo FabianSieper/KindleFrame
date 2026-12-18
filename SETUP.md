@@ -77,6 +77,32 @@ Zwei Gates vor dem Jailbreak.
 ### 1d. Phase C — WLAN + MRPI installieren (für `;log`)
 
 13. **WLAN verbinden:** `Einstellungen → Wireless` → WPA2-Netz wählen (+ ggf. Registrierung). Voraussetzung für MRPI-Install **und** für `dl ok` (der Frame lädt Bilder über den n8n-Webhook). Erscheint ein OTA-Prompt: **nicht anwenden** (Pin bleibt 5.13.6).
+
+    > **WLAN vorabspeichern (optional — Ziel-Netz außerhalb Reichweite).** Ist das Ziel-Netz
+    > grad nicht in Reichweite (kein UI-Connect möglich), lässt es sich **vorabspeichern**
+    > statt zu connecten: läuft **offline**, überlebt den Reboot (Schreibpfad
+    > `/var/local/system/wifid.conf`), kein Tippen. Auslösung `;log runme` → `/mnt/us/RUNME.sh`
+    > (root via `mkk/dispatch.sh`). `[verified]` Syntax + createProfile-Wirkung;
+    > Reboot-Persistenz auf diesem Gerät `[assumption]`.
+    >
+    > ```sh
+    > # Pro SSID (root, via ;log runme):
+    > echo '{essid="DEIN-SSID", smethod="wpa2", secured="yes", psk="DEIN-PSK"}' \
+    >   | lipc-hash-prop com.lab126.wifid createProfile
+    > ```
+    >
+    > - `smethod` = `open`|`wep`|`wpa`|`wpa2` — **kein `wpa3`** (wpa_supplicant kennt keins;
+    >   WPA3-Transition-Routers sind wpa2-kompatibel).
+    > - **Mehrere Kandidaten-SSIDs** (z. B. I/l-Ambiguität im Namen): jede einzeln anlegen,
+    >   gleicher PSK — harmlos. Das **echte** Netz verbindet sich in Reichweite automatisch; das
+    >   andere liegt brach. **Kein erzwungener Connect** — das laufende Dashboard bleibt
+    >   ungestört.
+    > - **SSID/PSK bleiben nur auf dem Gerät** (PII-Regel — nie ins Repo). **Verifikation
+    >   (zwei Quellen):** `profileData`-Read-back (`{}` = alle Profile, `{index=(N)}` =
+    >   Einzel-Index) **+** `wpa_cli -iwlan0 list_networks`. `rc=0` allein ist **kein**
+    >   Garant → False-Positive-Falle + Index-Enumerierung: `TROUBLESHOOTING.md`
+    >   §„WLAN vorabspeichern".
+
 14. Aus `artifacts/jailbreak/kual-mrpi/`:
     - `extracted/extensions/MRInstaller` → `/mnt/us/extensions/MRInstaller` (für `;log mrpi`).
     - `PEKI/` (`KUAL.jar` + `KUAL.sh`) → `/mnt/us/documents/` — **optional** (KUAL-Menü-Launcher; der Frame braucht ihn nicht, `;log mrpi` reicht). Feld-Befund Altgerät: KUAL.sh lief nie.

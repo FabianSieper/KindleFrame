@@ -117,6 +117,31 @@ Die Kindle-UI malt den Home-Screen wenige Sekunden nach dem Boot über das Dashb
 
 ---
 
+## WLAN vorabspeichern (Ziel-Netz außerhalb Reichweite)
+
+**Symptom:** Ziel-Netz (z. B. ein zweites Heim-WLAN) ist grad nicht in Reichweite — kein UI-Connect möglich, und ohne Vorabspeicherung fehlt beim echten Netz-Auftauchen die Verbindung.
+
+**Ursache:** `lipc-hash-prop com.lab126.wifid createProfile` legt ein Profil **offline** an (Speicherpfad `/var/local/system/wifid.conf`), ohne dass das Netz sichtbar sein muss. Überlebt den Reboot; das echte Netz verbindet sich in Reichweite automatisch.
+
+**Lösung:** Pro SSID (root, via `;log runme` → `RUNME.sh`):
+
+```sh
+echo '{essid="DEIN-SSID", smethod="wpa2", secured="yes", psk="DEIN-PSK"}' \
+  | lipc-hash-prop com.lab126.wifid createProfile
+```
+
+- `smethod` = `open`|`wep`|`wpa`|`wpa2` — **kein `wpa3`** (wpa_supplicant kennt keins; WPA3-Transition-Routers sind wpa2-kompatibel).
+- Mehrere Kandidaten-SSIDs (z. B. I/l-Ambiguität im Namen): jede einzeln anlegen, gleicher PSK — harmlos. Kein erzwungener Connect.
+- SSID/PSK bleiben nur auf dem Gerät (PII-Regel — nie ins Repo).
+
+**False-Positive-Falle beim Read-back:** `rc=0` allein ist **kein** Garant. `profileData`-Read-back mit `{}` (alle Profile) zeigt nur das *aktive* Profil → inkonsklus. Verifikation mit **zwei Quellen**:
+1. `profileData`-Read-back: `{}` = alle Profile, **`{index=(N)}` = Einzel-Index** — Indizes 0..4 **explizit** enumerieren, nicht `{}` = „alles" annehmen.
+2. `wpa_cli -iwlan0 list_networks` als zweite Quelle.
+
+> **Detail:** `SETUP.md` §Schritt 1 → Phase C („1d. Phase C — WLAN + MRPI installieren")
+
+---
+
 ## Button-Druck malt das Bild weg (steady state)
 
 **Symptom:** Nach Drücken einer physischen Taste verschwindet das Dashboard-Bild und der Kindle-Home-Screen erscheint.
@@ -128,6 +153,8 @@ Die Kindle-UI malt den Home-Screen wenige Sekunden nach dem Boot über das Dashb
 **Deaktivieren:** `AUTO_RESTORE=0` in `refresh.sh` setzen.
 
 > **Detail:** `SETUP.md` §Schritt 7
+
+> **Nebenwirkung (v10, 2. Gerät):** Die `eips`-Statuszeile (z. B. `clear rc=0` / `render rc=0`-Logzeile, die `dash` ins Framebuffer schreibt) kann den Auto-Restore-Detektor triggern: `fb check CHANGED` → `restore BLOCKED (rate limit 3/h)`. Das Dashboard kommt automatisch zurück (Rate-Limit-Reset bzw. nächster Bildwechsel). Kein Eingriff nötig — nur zu wissen, dass `restore BLOCKED` hier nicht fehl schlägt, sondern ein Nebeneffekt der Statusausgabe ist.
 
 ---
 
