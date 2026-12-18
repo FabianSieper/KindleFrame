@@ -36,19 +36,32 @@ Zwei Gates vor dem Jailbreak.
 ### 1b. Phase A — Demo-Mode-Jailbreak (Quelle: `watchthis-release/README.md` R2)
 
 1. **Factory Reset** → Sprache zwingend **`en_GB` / "English (United Kingdom)"**.
-2. `;enter_demo` in die Suchleiste eingeben → **Reboot**.
-3. Demo-Setup: **WiFi überspringen**, Dummy-Werte für die Store-Registration, „demo payload"-Suche überspringen, Demo-Typ **„standard"**, bei „Done" **noch nicht** sideloaden.
-4. Misconfiguration-Lockout umgehen: **Secret-Gesture** (Doppelfinger-Tap unten-rechts, dann Swipe links).
+2. `;enter_demo` in die Suchleiste eingeben → **Reboot**. *(Rebootet i. d. R. automatisch; bleibt der Screen unverändert → einmal selbst neu starten: Power-Taste halten → „Restart".)*
+3. Demo-Setup-Wizard durchklicken:
+   - **WiFi überspringen.**
+   - **Store-Registration** (Prompt „Register this demo" / Account-Screen): der Wizard will einen Amazon-Account — **umgehbar**. Entweder **„Skip"** antippen, oder Dummy-Werte eintragen (E-Mail `a@b.co`, Passwort `test1234`) → **„Register"**. Kein echter Account nötig.
+   - **„demo payload"-Suche** überspringen → Demo-Typ **„standard"** wählen.
+   - Bei der **ersten „Done"-Aufforderung** → drücken, aber **noch nicht** sideloaden.
+   - ⚠️ Es gibt **zwei „Done"-Prompts**: dieser erste (= Setup fertig) und der zweite in Schritt 7 (= installiert das Jailbreak-Script). Nicht verwechseln.
+4. **Zustands-Check:** Zeigt der Device jetzt **Demo-Screensaver**, ist der Demo-Mode aktiv + Setup fertig ✓ (erwarteter Zustand). **Misconfiguration-Lockout umgehen: Secret-Gesture** (Doppelfinger-Tap unten-rechts, dann Swipe links).
 5. `;demo` in die Suchleiste → **„Sideload Content"** wählen.
-6. USB verbinden, auf dem Kindle:
+6. USB verbinden. ⚠️ **Im Demo-Mode mountet der Storage nicht automatisch** → auf dem Kindle **`;uzb`** eintippen → **Enter** (USB-Storage-Mode). Erst danach erscheint `/Volumes/Kindle` am Mac. Dann:
    - Verzeichnis **`.demo/`** auf der Karten-Root anlegen
    - `watchthis-release/KV/KV-5.13.6/KV-5.13.6.zip` → `.demo/`
    - `watchthis-release/KV/KV-5.13.6/demo.json` → `.demo/`
    - leeres Verzeichnis `.demo/goodreads/` anlegen
 7. **„Done"** drücken (installiert das Jailbreak-Script).
 8. Demo-Menü verlassen → `;dsts` oder Swipe-down → Settings-Symbol.
-   - *Bei App-Fehler:* Hard-Reboot (Power-Taste halten), `;demo` → „Sideload Content → Done" **ohne** USB wiederholen.
+   - ⚠️ **„Application error" beim Exit ist ein bekannter/häufiger Fall** (nicht abnormal). Recovery: **Power-Taste ~20 s halten** (Hard-Reboot) → nach dem Reboot **`;demo`** → **„Sideload Content" → „Done"** nochmal, **ohne** USB → danach mit Schritt 9 weiter.
 9. **„Help & User Guides" → „Get started"** wählen → Device rebootet → **Jailbreak-Script läuft beim nächsten Boot**.
+
+> **Fallstricks aus dem Feldlauf 18.12.2026** (zweites Gerät, KV, 5.8.1 → 5.13.6) — die typischen Verständnisschwierigkeiten:
+> - **Account-Prompt im Demo-Setup** („Register this demo") → umgehbar: „Skip" oder Dummy `a@b.co` / `test1234`. Kein echter Account nötig.
+> - **Demo-Screensaver am Screen** = Demo-Mode aktiv + Setup fertig (erwarteter Zustand vor der Secret-Gesture).
+> - **`;enter_demo`** bootet i. d. R. selbst neu; bleibt der Screen gleich → einmal selbst neu starten.
+> - **USB mountet im Demo-Mode nicht automatisch** → **`;uzb`** eintippen, erst dann erscheint `/Volumes/Kindle`.
+> - **„Application error" beim Demo-Menü-Exit** = bekannter Fall → Hard-Reboot + „Sideload Content → Done" **ohne** USB.
+> - **Zwei „Done"-Prompts** (Setup-fertig vs. Jailbreak-Install) — nicht verwechseln.
 
 ### 1c. Phase B — Hotfix (verlässt Demo-Mode, installiert den Custom-Hotfix)
 
