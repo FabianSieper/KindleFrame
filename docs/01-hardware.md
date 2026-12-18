@@ -26,7 +26,7 @@ Framebuffer geometry: the 1072×1448 buffer is padded by 20 B/row and is mapped 
 
 ## Interaction model (important for all device work)
 
-- **There is no free terminal on the device.** All interaction happens via MRPI (`;log <file>`, `;get <file>`) and files on `/mnt/us/` (readable from the Mac). `[recalled]` from project record.
+- **There is no free terminal on the device.** All interaction happens via MRPI (`;log mrpi`, `;log runme`) and files on `/mnt/us/` (readable from the Mac via the USB mount). `[verified]` — `;log` dispatches only `mrpi`/`runme` (`mkk/dispatch.sh`); a recalled `;get <file>` was never wired and is dropped.
 - All execution runs through script hooks: the **stock** `mkk/bridge.conf` (shipped by the WatchThis jailbreak, NiLuJe rev. 17398) executes `/mnt/us/emergency.sh` on every boot, which starts `refresh.sh`; `RUNME.sh`-style test scripts work the same way (run on the next reboot). The legacy `.boot` (510 B) is **not** used by the current boot path.
 - **Proof/debugging** therefore runs via: logs on `/mnt/us/*.log` (readable from the Mac) + test scripts that run on the next reboot.
 - **No `curl`, no `python`, no `perl`, no `bash`** — only `wget` (BusyBox, WPA2-capable, ~10 s) + POSIX `sh` + coreutils (`grep`/`sed`/`awk`).

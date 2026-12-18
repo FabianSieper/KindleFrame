@@ -59,8 +59,8 @@ never happen.
   kernel is 3.0.35). Build command + rebuild/trimpath caveat: `docs/05`.
 - No exec from `/mnt/us` (noexec mount) — `refresh.sh` stages `dash` to
   `/tmp/dash`. Never run the SD copy directly.
-- No free terminal on the device: all interaction via MRPI (`;log`, `;get`)
-  and files on `/mnt/us/`.
+- No free terminal on the device: all interaction via MRPI (`;log mrpi`,
+  `;log runme`) and files on `/mnt/us/` (via the USB mount).
 
 ## Prohibitions
 

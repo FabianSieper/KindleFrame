@@ -53,8 +53,8 @@ func display(in string) error {
 
 // diagf appends a timestamped line to /mnt/us/diag.log, best effort:
 // a failed log write is dropped, never fails the render. diag.log is
-// the unattended-device log: readable from the host via MRPI
-// `;get /mnt/us/diag.log` (no terminal, I02) — so display() logs the
+// the unattended-device log: readable from the host via the USB
+// mount (/mnt/us/diag.log; no terminal, I02) — so display() logs the
 // eips rc there: even if the screen state can't be observed, the
 // exit code can.
 func diagf(format string, args ...any) {

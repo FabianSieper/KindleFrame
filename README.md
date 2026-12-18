@@ -45,7 +45,7 @@ Offen: n8n-seitige Grayscale-Konvertierung (optional, s. `docs/04-n8n-integratio
 
 ## Wichtige Hinweise
 
-- **Kein freies Terminal auf dem Device:** Alle Interaktion via MRPI (`;log`, `;get`) und Dateien auf `/mnt/us/`
+- **Kein freies Terminal auf dem Device:** Alle Interaktion via MRPI (`;log mrpi`, `;log runme`) und Dateien auf `/mnt/us/` (via USB-Mount)
 - **Keine Secrets im Repo:** Alle Webhook-URLs, Hostnamen und Credential-IDs sind als Platzhalter markiert
 - **Keine persönlichen Daten:** Serial-Nummern, Account-IDs und Hostnamen sind anonymisiert
 - **Pfad-Regel:** Alle Pfade sind relativ (repo-relativ oder `~`-relativ). Device-interne Pfade (`/mnt/us/`, `/tmp`, `/usr/sbin/eips`) und Standard-Mounts (`/Volumes/Kindle`) sind Ausnahmen

@@ -74,12 +74,12 @@ Zwei Gates vor dem Jailbreak.
     - Verlässt Demo-Mode, rebuilt die Application-Registry, räumt Jailbreak-Dateien auf.
     - Der stock `mkk/bridge.conf`-Hook (rev. 17398) kommt **mit dem Hotfix** → Boot-Kette für `emergency.sh` (Schritt 4c).
 
-### 1d. Phase C — WLAN + KUAL/MRPI installieren (für `;log`/`;get`)
+### 1d. Phase C — WLAN + MRPI installieren (für `;log`)
 
 13. **WLAN verbinden:** `Einstellungen → Wireless` → WPA2-Netz wählen (+ ggf. Registrierung). Voraussetzung für MRPI-Install **und** für `dl ok` (der Frame lädt Bilder über den n8n-Webhook). Erscheint ein OTA-Prompt: **nicht anwenden** (Pin bleibt 5.13.6).
 14. Aus `artifacts/jailbreak/kual-mrpi/`:
-    - `extracted/extensions/MRInstaller` → `/mnt/us/extensions/MRInstaller`
-    - `PEKI/` (`KUAL.jar` + `KUAL.sh`) → Extensions-Verzeichnis (Feld-Befund Altgerät: `/mnt/us/documents/`).
+    - `extracted/extensions/MRInstaller` → `/mnt/us/extensions/MRInstaller` (für `;log mrpi`).
+    - `PEKI/` (`KUAL.jar` + `KUAL.sh`) → `/mnt/us/documents/` — **optional** (KUAL-Menü-Launcher; der Frame braucht ihn nicht, `;log mrpi` reicht). Feld-Befund Altgerät: KUAL.sh lief nie.
 15. MRInstaller öffnen → **MRPI** installieren (MRPI wird zur Laufzeit nachgeladen).
 
 > **Hinweis:** MRInstaller-Bundle-Header sagt „Patched for FW ≥ 5.16.3" — Seltsamkeit für ein 5.13.6-Gerät; Kompatibilität `[assumption]` (auf dem Altgerät gelaufen).
@@ -87,7 +87,7 @@ Zwei Gates vor dem Jailbreak.
 **Ergebnis / Verifikation:**
 - `/mnt/us/` voll beschreibbar und executable (via Staging)
 - `busybox`, `wget` verfügbar; `/dev/fb0` mmap-fähig; `eips` verfügbar
-- `;log` und `;get` funktionieren (KUAL/MRPI)
+- `;log` funktioniert (`;log mrpi`, `;log runme`)
 
 > **Detail:** `docs/02-jailbreak.md`
 
